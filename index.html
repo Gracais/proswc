@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ggrcxx × KiwiNod — World Cup Pitch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #07090D;
+      color: #F0F4FF;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* grid texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap { position: relative; z-index: 1; }
+
+    /* glow blob */
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* type */
+    .sf { font-family: 'Space Grotesk', sans-serif; }
+
+    /* eyebrow */
+    .eye {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #38BDF8;
+    }
+
+    /* pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.25);
+      background: rgba(56,189,248,0.07);
+      color: #7DD3FC;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* card */
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: rgba(56,189,248,0.22); }
+
+    /* accent line */
+    .aline {
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(to bottom, #38BDF8, #0EA5E9);
+      flex-shrink: 0;
+    }
+
+    /* buttons */
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #38BDF8;
+      color: #07090D;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 26px;
+      border-radius: 9px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-main:hover { background: #7DD3FC; transform: translateY(-1px); }
+
+    .btn-out {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: #7DD3FC;
+      border: 1px solid rgba(56,189,248,0.3);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 22px;
+      border-radius: 9px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-out:hover { border-color: #38BDF8; background: rgba(56,189,248,0.07); }
+
+    /* wallet */
+    .wallet {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 13px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(56,189,248,0.18);
+      border-radius: 8px;
+      padding: 13px 18px;
+      word-break: break-all;
+      color: #38BDF8;
+      letter-spacing: 0.04em;
+    }
+
+    /* divider */
+    hr { border-color: rgba(255,255,255,0.06); }
+
+    /* skill tag */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: #94A3B8;
+    }
+
+    /* reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.on { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ── NAV ─────────────────────────────────── -->
+<nav style="position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(7,9,13,0.82);backdrop-filter:blur(14px);">
+  <div style="max-width:960px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;">
+    <span class="sf" style="font-weight:700;font-size:15px;color:#F0F4FF;">
+      ggrcxx <span style="color:#38BDF8;">×</span> KiwiNod
+    </span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="#about"  style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:#64748B;text-decoration:none;" onmouseover="this.style.color='#7DD3FC'" onmouseout="this.style.color='#64748B'">About</a>
+      <a href="#value"  style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:#64748B;text-decoration:none;" onmouseover="this.style.color='#7DD3FC'" onmouseout="this.style.color='#64748B'">Value</a>
+      <a href="#wallet" style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:#64748B;text-decoration:none;" onmouseover="this.style.color='#7DD3FC'" onmouseout="this.style.color='#64748B'">Wallet</a>
+      <a href="#cta" class="btn-main" style="padding:7px 16px;font-size:13px;">Connect</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ── HERO ─────────────────────────────────── -->
+<section style="position:relative;overflow:hidden;padding:96px 24px 80px;">
+  <div class="glow" style="width:700px;height:500px;background:rgba(56,189,248,0.1);top:-160px;left:50%;transform:translateX(-50%);"></div>
+  <div class="glow" style="width:300px;height:300px;background:rgba(99,102,241,0.07);bottom:-80px;right:5%;"></div>
+
+  <div style="max-width:960px;margin:0 auto;position:relative;z-index:1;">
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px;">
+      <span class="pill">⚡ World Cup Special Edition</span>
+      <span class="pill">$PROS Campaign</span>
+      <span class="pill">Pharos Network</span>
+    </div>
+
+    <h1 class="sf" style="font-weight:700;font-size:clamp(38px,6.5vw,76px);line-height:1.06;letter-spacing:-0.025em;color:#F0F4FF;max-width:780px;">
+      I'm <span style="color:#38BDF8;">ggrcxx</span>.<br />
+      Here's why you<br />want me in this<br />campaign.
+    </h1>
+
+    <p style="margin-top:24px;max-width:520px;font-size:17px;line-height:1.75;color:#94A3B8;">
+      Crypto trader, AI developer, and active community builder — pitching for
+      serious participation in the <strong style="color:#CBD5E1;">@Kiwi_Nod World Cup Special Edition</strong>
+      to earn $PROS and contribute real value to the TopNod ecosystem.
+    </p>
+
+    <div style="margin-top:40px;display:flex;flex-wrap:wrap;gap:12px;">
+      <a href="#about" class="btn-main">
+        Read My Pitch
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </a>
+      <a href="#cta" class="btn-out">View Links</a>
+    </div>
+
+  </div>
+</section>
+
+<hr />
+
+
+<!-- ── ABOUT ─────────────────────────────────── -->
+<section id="about" style="padding:80px 24px;" class="reveal">
+  <div style="max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;">
+
+    <div>
+      <div class="eye" style="margin-bottom:16px;">Who I Am</div>
+      <h2 class="sf" style="font-weight:700;font-size:clamp(26px,3.5vw,40px);line-height:1.15;color:#F0F4FF;margin-bottom:24px;">
+        Trader. Builder.<br />Community-first.
+      </h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span class="tag">⚡ Leveraged Crypto Trading</span>
+        <span class="tag">🤖 AI Tool Development</span>
+        <span class="tag">📊 Market Structure Analysis</span>
+        <span class="tag">🛠 Node.js / Web Apps</span>
+        <span class="tag">🌐 On-chain Ecosystems</span>
+        <span class="tag">📱 Telegram Bots</span>
+      </div>
+    </div>
+
+    <div style="font-size:16px;line-height:1.85;color:#94A3B8;">
+      <p>
+        I've been deep in crypto markets for years — not as a passive holder, but as an active
+        trader using institutional-grade frameworks like ICT and SMC for supply/demand zone analysis.
+        I understand how ecosystems work because I build tools inside them.
+      </p>
+      <p style="margin-top:18px;">
+        Right now I'm developing <strong style="color:#CBD5E1;">NEXUS</strong>, an AI-powered crypto chart analysis platform
+        combining GPT-4o and Gemini for institutional-quality insights delivered through Telegram and a
+        full web app. I know what serious on-chain participation looks like — and I bring that same
+        standard to community campaigns.
+      </p>
+      <p style="margin-top:18px;">
+        The KiwiNod World Cup campaign isn't just a reward opportunity for me. It's a chance to
+        engage with a community and network I genuinely respect, and to prove that quality participation
+        moves ecosystems forward.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<hr />
+
+
+<!-- ── VALUE ─────────────────────────────────── -->
+<section id="value" style="padding:80px 24px;" class="reveal">
+  <div style="max-width:960px;margin:0 auto;">
+
+    <div class="eye" style="margin-bottom:16px;">What I Bring</div>
+    <h2 class="sf" style="font-weight:700;font-size:clamp(26px,3.5vw,40px);line-height:1.15;color:#F0F4FF;margin-bottom:40px;max-width:540px;">
+      The value I bring to this campaign
+    </h2>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+
+      <div class="card" style="padding:24px;display:flex;gap:16px;">
+        <div class="aline"></div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:15px;color:#F0F4FF;margin-bottom:8px;">Genuine Participation</div>
+          <p style="font-size:14px;color:#64748B;line-height:1.7;">
+            I don't farm campaigns for hollow points. Every task I complete is done with intent — Pharos AI agent work, creative content, and community engagement that actually adds signal.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;display:flex;gap:16px;">
+        <div class="aline"></div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:15px;color:#F0F4FF;margin-bottom:8px;">Technical Edge</div>
+          <p style="font-size:14px;color:#64748B;line-height:1.7;">
+            As someone who builds AI-powered analysis tools professionally, I use Pharos and on-chain AI agents the way they're designed — not as a checkbox, but as infrastructure I understand.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;display:flex;gap:16px;">
+        <div class="aline"></div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:15px;color:#F0F4FF;margin-bottom:8px;">Creative Output</div>
+          <p style="font-size:14px;color:#64748B;line-height:1.7;">
+            Real content — original takes, memes with context, threads with actual analysis. I know how to make content that gets engagement rather than noise that gets ignored.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;display:flex;gap:16px;">
+        <div class="aline"></div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:15px;color:#F0F4FF;margin-bottom:8px;">Long-term Alignment</div>
+          <p style="font-size:14px;color:#64748B;line-height:1.7;">
+            I'm not here for a one-campaign drop. I'm interested in the TopNod ecosystem and Pharos Network long-term. Winning $PROS is the start of a relationship, not the end goal.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;display:flex;gap:16px;">
+        <div class="aline"></div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:15px;color:#F0F4FF;margin-bottom:8px;">Community Amplification</div>
+          <p style="font-size:14px;color:#64748B;line-height:1.7;">
+            I engage with other participants, share quality work, and lift the campaign's overall signal. A stronger community is a better campaign for everyone including KiwiNod.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;display:flex;gap:16px;">
+        <div class="aline"></div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:15px;color:#F0F4FF;margin-bottom:8px;">Accountable & Transparent</div>
+          <p style="font-size:14px;color:#64748B;line-height:1.7;">
+            My work is public, timestamped, and attributed. I post under the same handle, I own my calls, and I show up consistently — not just at campaign launch.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr />
+
+
+<!-- ── WALLET ─────────────────────────────────── -->
+<section id="wallet" style="padding:80px 24px;" class="reveal">
+  <div style="max-width:960px;margin:0 auto;">
+
+    <div class="eye" style="margin-bottom:16px;">Pharos Network</div>
+    <h2 class="sf" style="font-weight:700;font-size:clamp(24px,3vw,36px);color:#F0F4FF;margin-bottom:32px;">
+      My Wallet Address
+    </h2>
+
+    <div class="card" style="padding:28px;max-width:600px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <div style="width:38px;height:38px;border-radius:9px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="#38BDF8" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/></svg>
+        </div>
+        <div>
+          <div class="sf" style="font-weight:600;font-size:14px;color:#F0F4FF;">Pharos Wallet — ggrcxx</div>
+          <div style="font-size:12px;color:#64748B;">$PROS reward address · World Cup Campaign</div>
+        </div>
+      </div>
+      <div class="wallet">
+        <!-- ✏️ REPLACE WITH YOUR PHAROS WALLET ADDRESS -->
+        0x0000000000000000000000000000000000000000
+      </div>
+      <p style="font-size:12px;color:#475569;margin-top:12px;">
+        Replace the address above with your actual Pharos wallet before publishing.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<hr />
+
+
+<!-- ── CTA ─────────────────────────────────── -->
+<section id="cta" style="padding:96px 24px;" class="reveal">
+  <div style="max-width:960px;margin:0 auto;text-align:center;">
+
+    <div class="eye" style="margin-bottom:20px;">Let's Go</div>
+    <h2 class="sf" style="font-weight:700;font-size:clamp(30px,5vw,56px);line-height:1.1;color:#F0F4FF;margin-bottom:16px;">
+      I'm in. Are you?
+    </h2>
+    <p style="font-size:16px;color:#64748B;max-width:440px;margin:0 auto 44px;line-height:1.75;">
+      Follow the campaign, join the community, and let's earn $PROS the right way — through real work and real engagement.
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+
+      <a href="https://x.com/Kiwi_Nod" target="_blank" rel="noopener" class="btn-main">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        @Kiwi_Nod
+      </a>
+
+      <a href="https://x.com/Top_nod" target="_blank" rel="noopener" class="btn-out">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        @Top_nod
+      </a>
+
+      <a href="https://pharos.network" target="_blank" rel="noopener" class="btn-out">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18M3 12h18"/></svg>
+        Pharos Network
+      </a>
+
+      <a href="https://topnod.app" target="_blank" rel="noopener" class="btn-out">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        TopNod App
+      </a>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ── FOOTER ─────────────────────────────────── -->
+<footer style="border-top:1px solid rgba(255,255,255,0.06);padding:28px 24px;">
+  <div style="max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+    <span class="sf" style="font-size:13px;color:#334155;">
+      <span style="color:#38BDF8;">ggrcxx</span> · KiwiNod World Cup Special Edition
+    </span>
+    <span style="font-size:12px;color:#1E293B;">
+      #KiwiNodWorldCup · Pharos Network · $PROS
+    </span>
+  </div>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<!-- Responsive: stack grid on mobile -->
+<style>
+  @media (max-width: 640px) {
+    #about > div { grid-template-columns: 1fr !important; gap: 32px !important; }
+    nav a:not(.btn-main) { display: none; }
+  }
+</style>
+
+</body>
+</html>
